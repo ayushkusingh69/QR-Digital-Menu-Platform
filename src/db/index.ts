@@ -201,8 +201,10 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at DESC)
 `;
 
 export function getDb(): DatabaseSync {
-  const configuredPath =
-    process.env.DATABASE_PATH || path.join(process.cwd(), "data", "qrmenu.db");
+  const defaultPath = process.env.VERCEL
+    ? path.join("/tmp", "qrmenu.db")
+    : path.join(process.cwd(), "data", "qrmenu.db");
+  const configuredPath = process.env.DATABASE_PATH || defaultPath;
 
   if (dbInstance && currentDbPath === configuredPath) {
     return dbInstance;

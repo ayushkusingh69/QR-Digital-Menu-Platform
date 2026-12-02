@@ -13,9 +13,6 @@ import {
   Upload,
   CheckCircle2,
   AlertTriangle,
-  Globe,
-  FileSpreadsheet,
-  Palette,
   Utensils,
   Smartphone,
   ExternalLink,
@@ -23,8 +20,10 @@ import {
   Eye,
   EyeOff,
   Save,
+  LogOut,
+  Palette,
+  X,
 } from "lucide-react";
-import { DashboardHeader } from "@/components/DashboardHeader";
 import { PublicMenuRenderer } from "@/components/PublicMenuRenderer";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatPrice } from "@/lib/currency";
@@ -92,6 +91,7 @@ function MenuBuilderContent() {
     "builder" | "theme" | "import" | "languages"
   >(initialTab);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +99,12 @@ function MenuBuilderContent() {
 
   // Builder inputs
   const [newCatName, setNewCatName] = useState("");
+  const [renameCatTarget, setRenameCatTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [renameCatValue, setRenameCatValue] = useState("");
+  const [deleteCatId, setDeleteCatId] = useState<string | null>(null);
   const [addingItemCatId, setAddingItemCatId] = useState<string | null>(null);
   const [itemForm, setItemForm] = useState({
     name: "",
@@ -147,18 +153,21 @@ function MenuBuilderContent() {
     setTheme(data.theme?.parsedSettings || DEFAULT_THEME_SETTINGS);
     setTranslations(data.translations || []);
     setUnsavedTheme(false);
-
-    const tplRes = await fetch("/api/templates");
-    if (tplRes.ok) {
-      const tplData = await tplRes.json();
-      setTemplates(tplData.templates || []);
-    }
     setLoading(false);
   }, [menuId, router]);
 
   useEffect(() => {
     loadMenu();
   }, [loadMenu]);
+
+  useEffect(() => {
+    fetch("/api/templates")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((tplData) => {
+        if (tplData?.templates) setTemplates(tplData.templates);
+      })
+      .catch(() => {});
+  }, []);
 
   // Warn before leaving if theme changes aren't saved (FR-MB-09)
   useEffect(() => {
@@ -266,15 +275,27 @@ function MenuBuilderContent() {
     }
   };
 
-  const handleRenameCategory = async (catId: string, currentName: string) => {
-    const next = window.prompt("Rename category:", currentName);
-    if (!next || next.trim() === currentName) return;
-    await fetch(`/api/categories/${catId}`, {
+  const handleRenameCategory = (catId: string, currentName: string) => {
+    setRenameCatTarget({ id: catId, name: currentName });
+    setRenameCatValue(currentName);
+  };
+
+  const submitRenameCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renameCatTarget) return;
+    const trimmed = renameCatValue.trim();
+    if (!trimmed || trimmed === renameCatTarget.name) {
+      setRenameCatTarget(null);
+      return;
+    }
+    await fetch(`/api/categories/${renameCatTarget.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: next.trim() }),
+      body: JSON.stringify({ name: trimmed }),
     });
+    setRenameCatTarget(null);
     await loadMenu();
+    notify("Category renamed.");
   };
 
   const handleDuplicateCategory = async (catId: string) => {
@@ -287,10 +308,16 @@ function MenuBuilderContent() {
     notify("Category duplicated.");
   };
 
-  const handleDeleteCategory = async (catId: string) => {
-    if (!window.confirm("Delete this category and all its items?")) return;
-    await fetch(`/api/categories/${catId}`, { method: "DELETE" });
+  const handleDeleteCategory = (catId: string) => {
+    setDeleteCatId(catId);
+  };
+
+  const confirmDeleteCategory = async () => {
+    if (!deleteCatId) return;
+    await fetch(`/api/categories/${deleteCatId}`, { method: "DELETE" });
+    setDeleteCatId(null);
     await loadMenu();
+    notify("Category deleted.");
   };
 
   const handleMoveCategory = async (index: number, dir: -1 | 1) => {
@@ -570,6 +597,11 @@ function MenuBuilderContent() {
     theme.backgroundColor
   );
 
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/auth/login");
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-stone-500">
@@ -591,28 +623,22 @@ function MenuBuilderContent() {
 
   return (
     <div className="min-h-screen bg-stone-100">
-      <DashboardHeader title="MenuPulse Builder" />
-
-      {/* Top Sticky Action Bar */}
-      <div className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      {/* Single Unified Sticky Navbar */}
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={`/dashboard/restaurants/${restaurant.id}`}
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
+              href="/dashboard"
+              className="text-base font-extrabold tracking-tight text-stone-900"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> {restaurant.name}
+              MenuPulse
             </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold text-stone-900">
-                  {menu.name}
-                </h1>
-                <StatusBadge status={menu.status} />
-              </div>
-              <p className="text-[11px] text-stone-500">
-                Draft edits never affect live diners until you click Publish Live
-              </p>
+            <span className="text-stone-300">|</span>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-extrabold text-stone-900">
+                {menu.name}
+              </h1>
+              <StatusBadge status={menu.status} />
             </div>
           </div>
 
@@ -653,11 +679,36 @@ function MenuBuilderContent() {
               <CheckCircle2 className="h-4 w-4" />
               {menu.status === "published" ? "Publish Updates Live" : "Publish Live"}
             </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href={`/dashboard/restaurants/${restaurant.id}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back
+          </Link>
+          <button
+            type="button"
+            onClick={() => setTemplateModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
+          >
+            <Palette className="h-3.5 w-3.5 text-brand-600" />
+            Change Template
+          </button>
+        </div>
+
         {toast && (
           <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
             {toast}
@@ -672,31 +723,6 @@ function MenuBuilderContent() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* LEFT WORKSPACE */}
           <div className="space-y-5 lg:col-span-7 xl:col-span-8">
-            {/* Builder Sub-Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: "builder", label: "Categories & Items", icon: Utensils },
-                  { id: "theme", label: "Templates & Theme", icon: Palette },
-                  { id: "import", label: "CSV / Excel Import", icon: FileSpreadsheet },
-                  { id: "languages", label: "Multi-Language", icon: Globe },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                    tab === t.id
-                      ? "bg-stone-900 text-white"
-                      : "bg-white text-stone-700 hover:bg-stone-200/60"
-                  }`}
-                >
-                  <t.icon className="h-3.5 w-3.5" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
 
             {/* TAB 1: MENU BUILDER */}
             {tab === "builder" && (
@@ -1608,16 +1634,9 @@ function MenuBuilderContent() {
             } lg:col-span-5 xl:col-span-4`}
           >
             <div className="sticky top-20">
-              <div className="mb-2 flex items-center justify-between px-1 text-xs font-bold text-stone-600">
-                <span className="flex items-center gap-1.5">
-                  <Smartphone className="h-4 w-4 text-brand-600" />
-                  Live Phone Preview (Draft)
-                </span>
-                <span>375 px</span>
-              </div>
               <div className="mx-auto w-full max-w-[360px] rounded-[2.5rem] border-[8px] border-stone-900 bg-stone-900 p-2 shadow-2xl">
                 <div className="mx-auto mb-2 h-1.5 w-16 rounded-full bg-stone-700" />
-                <div className="h-[620px] overflow-y-auto rounded-[1.85rem] bg-white">
+                <div className="no-scrollbar h-[620px] overflow-y-auto rounded-[1.85rem] bg-white">
                   {previewSnapshot && (
                     <PublicMenuRenderer
                       snapshot={previewSnapshot}
@@ -1629,6 +1648,155 @@ function MenuBuilderContent() {
             </div>
           </div>
         </div>
+        {templateModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+            onClick={() => setTemplateModalOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-extrabold text-stone-900">
+                    Change Menu Template
+                  </h3>
+                  <p className="mt-0.5 text-xs text-stone-500">
+                    Pick a template design below to update your draft menu style.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTemplateModalOpen(false)}
+                  aria-label="Close template modal"
+                  className="rounded-xl p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {templates.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={async () => {
+                      await handleApplyTemplate(tpl.id);
+                      setTemplateModalOpen(false);
+                    }}
+                    className="rounded-2xl border border-stone-200 p-4 text-left transition hover:border-brand-500 hover:bg-brand-50/30"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-stone-900">
+                        {tpl.name}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-black/10"
+                          style={{
+                            backgroundColor: tpl.settings.backgroundColor,
+                          }}
+                        />
+                        <span
+                          className="h-3.5 w-3.5 rounded-full"
+                          style={{ backgroundColor: tpl.settings.primaryColor }}
+                        />
+                        <span
+                          className="h-3.5 w-3.5 rounded-full"
+                          style={{
+                            backgroundColor: tpl.settings.secondaryColor,
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-1 text-[11px] font-semibold text-brand-700">
+                      {tpl.category_tag} · {tpl.settings.mode} ·{" "}
+                      {tpl.settings.layout}
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      {tpl.description}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {renameCatTarget && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+            onClick={() => setRenameCatTarget(null)}
+          >
+            <form
+              onSubmit={submitRenameCategory}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl"
+            >
+              <h3 className="text-lg font-extrabold text-stone-900">
+                Rename Category
+              </h3>
+              <input
+                required
+                autoFocus
+                value={renameCatValue}
+                onChange={(e) => setRenameCatValue(e.target.value)}
+                className="mt-4 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
+              />
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRenameCatTarget(null)}
+                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700"
+                >
+                  Save Name
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {deleteCatId && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+            onClick={() => setDeleteCatId(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl"
+            >
+              <h3 className="text-lg font-extrabold text-stone-900">
+                Delete Category?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-stone-600">
+                This will permanently remove this category and all items inside it from your draft menu.
+              </p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteCatId(null)}
+                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmDeleteCategory}
+                  className="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700"
+                >
+                  Delete Category
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

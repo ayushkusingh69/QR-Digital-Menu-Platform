@@ -22,3 +22,11 @@
 .font-theme-display {
   font-family: var(--font-display), system-ui, sans-serif;
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

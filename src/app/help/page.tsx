@@ -7,7 +7,7 @@ export default async function HelpPage() {
   return (
     <div className="min-h-screen bg-stone-50">
       <Navbar user={user ? { name: user.name, role: user.role } : null} />
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <main className="w-full px-4 py-12 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-extrabold">Owner Help Guide & Admin Runbook</h1>
         <p className="mt-2 text-sm text-stone-600">
           Quick reference for restaurant owners, platform reviewers, and print best practices.

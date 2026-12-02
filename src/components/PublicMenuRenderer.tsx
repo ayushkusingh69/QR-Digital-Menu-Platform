@@ -10,7 +10,6 @@ import {
   Globe,
   Flag,
   X,
-  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
@@ -47,9 +46,7 @@ export function PublicMenuRenderer({
   const { theme } = snapshot;
   const [search, setSearch] = useState("");
   const [vegFilter, setVegFilter] = useState<"all" | "veg" | "nonveg">("all");
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    snapshot.categories[0]?.id || ""
-  );
+  const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [selectedLang, setSelectedLang] = useState<string>(
     snapshot.defaultLanguage || "en"
   );
@@ -152,14 +149,12 @@ export function PublicMenuRenderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshot.categories, search, vegFilter, selectedLang]);
 
-  const featuredItems = useMemo(() => {
-    const all = snapshot.categories.flatMap((c) => c.items);
-    return all.filter((i) => i.isAvailable).slice(0, 3);
-  }, [snapshot.categories]);
-
   const isDark = theme.mode === "dark";
-  const surfaceBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.035)";
-  const borderCol = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.09)";
+  const surfaceBg = isDark ? "rgba(255,255,255,0.07)" : "#ffffff";
+  const borderCol = isDark ? "rgba(255,255,255,0.12)" : "rgba(231,229,228,0.95)";
+  const cardShadow = isDark
+    ? "0 4px 16px rgba(0,0,0,0.25)"
+    : "0 1px 3px rgba(28,25,23,0.05), 0 1px 2px rgba(28,25,23,0.03)";
 
   const submitAbuseReport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,70 +182,32 @@ export function PublicMenuRenderer({
       return (
         <section
           key={sectionId}
-          className="relative overflow-hidden px-4 pb-5 pt-6"
+          className="relative overflow-hidden px-4 pb-5 pt-5"
           style={{
             borderBottom: `1px solid ${borderCol}`,
             background: theme.coverImage
               ? `linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.75)), url(${theme.coverImage}) center/cover`
-              : `linear-gradient(135deg, ${theme.primaryColor}18, ${theme.secondaryColor}12)`,
+              : `linear-gradient(135deg, ${theme.primaryColor}20 0%, ${theme.secondaryColor}14 55%, ${theme.backgroundColor} 100%)`,
             color: theme.coverImage ? "#ffffff" : theme.textColor,
           }}
         >
-          <div className="mx-auto max-w-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                {theme.showLogo && snapshot.logoUrl ? (
-                  <img
-                    src={snapshot.logoUrl}
-                    alt={snapshot.restaurantName}
-                    className="h-14 w-14 rounded-2xl border border-white/30 object-cover shadow-sm"
-                  />
-                ) : theme.showLogo ? (
-                  <div
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm"
-                    style={{ backgroundColor: theme.primaryColor }}
-                  >
-                    {snapshot.restaurantName.slice(0, 2).toUpperCase()}
-                  </div>
-                ) : null}
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                      {snapshot.restaurantName}
-                    </h1>
-                    {tableLabel && (
-                      <span
-                        className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
-                        style={{ backgroundColor: theme.primaryColor }}
-                      >
-                        Table {tableLabel}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs opacity-80">{snapshot.menuName}</p>
-                </div>
+          <div className="w-full sm:px-2 lg:px-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+                  Digital Menu
+                </p>
+                <h2 className="mt-0.5 text-lg font-extrabold tracking-tight sm:text-xl">
+                  {snapshot.menuName}
+                </h2>
               </div>
-
-              {snapshot.availableLanguages.length > 1 && (
-                <div className="flex items-center gap-1 rounded-xl border px-2 py-1.5 text-xs backdrop-blur-sm" style={{ borderColor: borderCol }}>
-                  <Globe className="h-3.5 w-3.5 opacity-75" />
-                  <select
-                    aria-label="Select menu language"
-                    value={selectedLang}
-                    onChange={(e) => handleLangChange(e.target.value)}
-                    className="bg-transparent font-medium outline-none"
-                  >
-                    {snapshot.availableLanguages.map((lang) => (
-                      <option
-                        key={lang}
-                        value={lang}
-                        className="bg-white text-stone-900"
-                      >
-                        {LANGUAGE_LABELS[lang] || lang.toUpperCase()}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {tableLabel && (
+                <span
+                  className="rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm"
+                  style={{ backgroundColor: theme.primaryColor }}
+                >
+                  Table {tableLabel}
+                </span>
               )}
             </div>
 
@@ -282,72 +239,48 @@ export function PublicMenuRenderer({
       );
     }
 
-    if (type === "featured" && featuredItems.length > 0 && !search) {
-      return (
-        <section key={sectionId} className="mx-auto max-w-2xl px-4 pt-5">
-          <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider opacity-75">
-            <Sparkles className="h-3.5 w-3.5" style={{ color: theme.primaryColor }} />
-            <span>{title || "Chef's Picks"}</span>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {featuredItems.map((item) => {
-              const loc = getItemText(item);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedItem(item)}
-                  className="min-w-[180px] max-w-[200px] shrink-0 rounded-2xl border p-3 text-left transition hover:opacity-95"
-                  style={{
-                    backgroundColor: surfaceBg,
-                    borderColor: borderCol,
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <VegMark isVeg={item.isVeg} />
-                    <span
-                      className="text-xs font-bold"
-                      style={{ color: theme.primaryColor }}
-                    >
-                      {formatPrice(item.price, snapshot.currency)}
-                    </span>
-                  </div>
-                  <p className="mt-2 line-clamp-1 text-sm font-semibold">
-                    {loc.name}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-xs opacity-70">
-                    {loc.description || "House specialty"}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      );
-    }
+    const visibleCategories =
+      activeCategoryId === "all"
+        ? filteredCategories
+        : filteredCategories.filter((cat) => cat.id === activeCategoryId);
 
     if (type === "menu") {
       return (
-        <section key={sectionId} className="mx-auto max-w-2xl px-4 pt-4">
+        <section key={sectionId} className="w-full px-4 pt-4 sm:px-6 lg:px-8">
           {/* Search and Veg Filter Controls */}
-          <div className="sticky top-0 z-20 -mx-4 px-4 pb-3 pt-2 backdrop-blur-md" style={{ backgroundColor: `${theme.backgroundColor}eb` }}>
+          <div
+            className="sticky top-[57px] z-20 -mx-4 px-4 pt-3 backdrop-blur-md"
+            style={{ backgroundColor: `${theme.backgroundColor}f0` }}
+          >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <div
-                className="flex flex-1 items-center gap-2 rounded-xl border px-3 py-2.5"
-                style={{ borderColor: borderCol, backgroundColor: surfaceBg }}
+                className="flex flex-1 items-center gap-2 rounded-full border px-3.5 py-2"
+                style={{
+                  borderColor: borderCol,
+                  backgroundColor: surfaceBg,
+                  boxShadow: cardShadow,
+                }}
               >
-                <Search className="h-4 w-4 opacity-60" />
+                <Search className="h-4 w-4 shrink-0 opacity-55" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search dishes, drinks..."
-                  className="w-full bg-transparent text-sm outline-none placeholder:opacity-60"
+                  className="w-full bg-transparent text-sm outline-none placeholder:opacity-55"
                 />
               </div>
 
               {theme.showVegFilter && (
-                <div className="flex gap-1.5">
+                <div
+                  className="inline-flex shrink-0 items-center rounded-full border p-1"
+                  style={{
+                    borderColor: borderCol,
+                    backgroundColor: isDark
+                      ? "rgba(255,255,255,0.04)"
+                      : "rgba(0,0,0,0.04)",
+                  }}
+                >
                   {(
                     [
                       { key: "all", label: "All" },
@@ -361,17 +294,22 @@ export function PublicMenuRenderer({
                         key={opt.key}
                         type="button"
                         onClick={() => setVegFilter(opt.key)}
-                        className="flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition"
+                        className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all"
                         style={{
-                          borderColor: selected ? theme.primaryColor : borderCol,
-                          backgroundColor: selected
-                            ? theme.primaryColor
-                            : surfaceBg,
-                          color: selected ? "#ffffff" : theme.textColor,
+                          backgroundColor: selected ? surfaceBg : "transparent",
+                          color: selected
+                            ? opt.key === "veg"
+                              ? "#059669"
+                              : opt.key === "nonveg"
+                                ? "#dc2626"
+                                : theme.primaryColor
+                            : theme.textColor,
+                          opacity: selected ? 1 : 0.65,
+                          boxShadow: selected ? cardShadow : undefined,
                         }}
                       >
                         {opt.key === "veg" && (
-                          <Leaf className="h-3.5 w-3.5 text-emerald-500" />
+                          <Leaf className="h-3 w-3 text-emerald-600" />
                         )}
                         {opt.label}
                       </button>
@@ -381,25 +319,55 @@ export function PublicMenuRenderer({
               )}
             </div>
 
-            {/* Category Navigation Pills */}
+            {/* Minimal Underline Category Tabs */}
             {filteredCategories.length > 0 && (
-              <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
+              <div
+                className="no-scrollbar mt-3 flex gap-5 overflow-x-auto border-b"
+                style={{ borderColor: borderCol }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveCategoryId("all")}
+                  className="relative shrink-0 whitespace-nowrap pb-2.5 text-xs tracking-wide transition-colors sm:text-sm"
+                  style={{
+                    color:
+                      activeCategoryId === "all"
+                        ? theme.primaryColor
+                        : theme.textColor,
+                    fontWeight: activeCategoryId === "all" ? 700 : 500,
+                    opacity: activeCategoryId === "all" ? 1 : 0.6,
+                  }}
+                >
+                  All
+                  {activeCategoryId === "all" && (
+                    <span
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full"
+                      style={{ backgroundColor: theme.primaryColor }}
+                    />
+                  )}
+                </button>
                 {filteredCategories.map((cat) => {
                   const active = activeCategoryId === cat.id;
                   return (
-                    <a
+                    <button
                       key={cat.id}
-                      href={`#cat-${cat.id}`}
+                      type="button"
                       onClick={() => setActiveCategoryId(cat.id)}
-                      className="min-h-[36px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+                      className="relative shrink-0 whitespace-nowrap pb-2.5 text-xs tracking-wide transition-colors sm:text-sm"
                       style={{
-                        borderColor: active ? theme.primaryColor : borderCol,
-                        backgroundColor: active ? theme.primaryColor : "transparent",
-                        color: active ? "#ffffff" : theme.textColor,
+                        color: active ? theme.primaryColor : theme.textColor,
+                        fontWeight: active ? 700 : 500,
+                        opacity: active ? 1 : 0.6,
                       }}
                     >
                       {getCategoryName(cat.id, cat.name)}
-                    </a>
+                      {active && (
+                        <span
+                          className="absolute inset-x-0 bottom-0 h-0.5 rounded-full"
+                          style={{ backgroundColor: theme.primaryColor }}
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
@@ -407,7 +375,7 @@ export function PublicMenuRenderer({
           </div>
 
           {/* Categories & Items */}
-          {filteredCategories.length === 0 ? (
+          {visibleCategories.length === 0 ? (
             <div
               className="my-8 rounded-2xl border p-8 text-center"
               style={{ borderColor: borderCol, backgroundColor: surfaceBg }}
@@ -420,13 +388,22 @@ export function PublicMenuRenderer({
             </div>
           ) : (
             <div className="space-y-7 pb-6 pt-2">
-              {filteredCategories.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <div key={cat.id} id={`cat-${cat.id}`} className="scroll-mt-36">
-                  <div className="mb-3 flex items-baseline justify-between border-b pb-1.5" style={{ borderColor: borderCol }}>
-                    <h2 className="text-lg font-bold">
-                      {getCategoryName(cat.id, cat.name)}
-                    </h2>
-                    <span className="text-xs opacity-60">
+                  <div className="mb-3 flex items-center justify-between border-b pb-2" style={{ borderColor: borderCol }}>
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="h-5 w-1 rounded-full"
+                        style={{ backgroundColor: theme.primaryColor }}
+                      />
+                      <h2 className="text-lg font-extrabold tracking-tight">
+                        {getCategoryName(cat.id, cat.name)}
+                      </h2>
+                    </div>
+                    <span
+                      className="rounded-full px-2.5 py-0.5 text-xs font-semibold opacity-75"
+                      style={{ backgroundColor: surfaceBg, border: `1px solid ${borderCol}` }}
+                    >
                       {cat.items.length} {cat.items.length === 1 ? "item" : "items"}
                     </span>
                   </div>
@@ -450,17 +427,18 @@ export function PublicMenuRenderer({
                           key={item.id}
                           type="button"
                           onClick={() => setSelectedItem(item)}
-                          className={`flex min-h-[44px] w-full items-start justify-between gap-3 text-left transition ${
+                          className={`flex min-h-[44px] w-full items-start justify-between gap-3 text-left transition-all ${
                             theme.layout === "classic"
                               ? "py-3.5"
-                              : "rounded-2xl border p-3.5"
-                          } ${unavailable ? "opacity-55 grayscale-[40%]" : "hover:opacity-95"}`}
+                              : "rounded-2xl border p-4"
+                          } ${unavailable ? "opacity-55 grayscale-[40%]" : "hover:-translate-y-0.5 hover:shadow-md"}`}
                           style={
                             theme.layout === "classic"
                               ? { borderColor: borderCol }
                               : {
                                   backgroundColor: surfaceBg,
                                   borderColor: borderCol,
+                                  boxShadow: cardShadow,
                                 }
                           }
                         >
@@ -511,7 +489,7 @@ export function PublicMenuRenderer({
 
     if (type === "about" && theme.aboutText) {
       return (
-        <section key={sectionId} className="mx-auto max-w-2xl px-4 py-4">
+        <section key={sectionId} className="w-full px-4 py-4 sm:px-6 lg:px-8">
           <div
             className="rounded-2xl border p-4"
             style={{ backgroundColor: surfaceBg, borderColor: borderCol }}
@@ -527,7 +505,7 @@ export function PublicMenuRenderer({
 
     if (type === "contact") {
       return (
-        <section key={sectionId} className="mx-auto max-w-2xl px-4 py-4">
+        <section key={sectionId} className="w-full px-4 py-4 sm:px-6 lg:px-8">
           <div
             className="rounded-2xl border p-4 text-xs sm:text-sm"
             style={{ backgroundColor: surfaceBg, borderColor: borderCol }}
@@ -566,11 +544,68 @@ export function PublicMenuRenderer({
         color: theme.textColor,
       }}
     >
+      {/* Sticky Menu Navbar with Hotel Logo & Hotel Name */}
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur-md"
+        style={{
+          borderColor: borderCol,
+          backgroundColor: `${theme.backgroundColor}f2`,
+        }}
+      >
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            {snapshot.logoUrl ? (
+              <img
+                src={snapshot.logoUrl}
+                alt={snapshot.restaurantName}
+                className="h-9 w-9 shrink-0 rounded-xl border object-cover shadow-sm"
+                style={{ borderColor: borderCol }}
+              />
+            ) : (
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white shadow-sm"
+                style={{ backgroundColor: theme.primaryColor }}
+              >
+                {snapshot.restaurantName.slice(0, 2).toUpperCase()}
+              </div>
+            )}
+            <h1 className="truncate text-base font-extrabold tracking-tight sm:text-lg">
+              {snapshot.restaurantName}
+            </h1>
+          </div>
+
+          {snapshot.availableLanguages.length > 1 && (
+            <div
+              className="flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs"
+              style={{ borderColor: borderCol, backgroundColor: surfaceBg }}
+            >
+              <Globe className="h-3.5 w-3.5 opacity-75" />
+              <select
+                aria-label="Select menu language"
+                value={selectedLang}
+                onChange={(e) => handleLangChange(e.target.value)}
+                className="bg-transparent font-medium outline-none"
+              >
+                {snapshot.availableLanguages.map((lang) => (
+                  <option
+                    key={lang}
+                    value={lang}
+                    className="bg-white text-stone-900"
+                  >
+                    {LANGUAGE_LABELS[lang] || lang.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      </header>
+
       {theme.sections
         .filter((s) => s.enabled)
         .map((s) => renderSection(s.id, s.type, s.title))}
 
-      <footer className="mx-auto mt-6 max-w-2xl border-t px-4 pt-5 text-center text-xs opacity-65" style={{ borderColor: borderCol }}>
+      <footer className="mt-6 w-full border-t px-4 pt-5 text-center text-xs opacity-65 sm:px-6 lg:px-8" style={{ borderColor: borderCol }}>
         <p>Powered by MenuPulse QR · Prices in {snapshot.currency} · Order in person at your table</p>
         {!isPreview && (
           <button
