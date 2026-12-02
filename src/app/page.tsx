@@ -159,7 +159,12 @@ function HeroPhoneMockup() {
 }
 
 export default async function HomePage() {
-  const user = await getCurrentUser();
+  let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    user = null;
+  }
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
