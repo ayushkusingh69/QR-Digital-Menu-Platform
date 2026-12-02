@@ -13,33 +13,12 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
-      <div className="flex w-full items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
           <span className="text-lg font-bold tracking-tight text-stone-900">
             MenuPulse
           </span>
         </Link>
-
-        <nav className="hidden items-center gap-6 text-sm font-medium text-stone-600 md:flex">
-          <Link href="/#features" className="hover:text-stone-900">
-            Features
-          </Link>
-          <Link href="/#templates" className="hover:text-stone-900">
-            Templates
-          </Link>
-          <Link href="/#pricing" className="hover:text-stone-900">
-            Pricing
-          </Link>
-          <Link
-            href="/m/spice-garden"
-            className="font-semibold text-brand-600 hover:text-brand-700"
-          >
-            Live Demo Menu
-          </Link>
-          <Link href="/help" className="hover:text-stone-900">
-            Help Guide
-          </Link>
-        </nav>
 
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
@@ -80,32 +59,13 @@ export function Navbar({
       {open && (
         <div className="border-t border-stone-200 bg-white px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium text-stone-700">
-            <Link href="/#features" onClick={() => setOpen(false)}>
-              Features
-            </Link>
-            <Link href="/#templates" onClick={() => setOpen(false)}>
-              Templates
-            </Link>
-            <Link href="/#pricing" onClick={() => setOpen(false)}>
-              Pricing
-            </Link>
-            <Link
-              href="/m/spice-garden"
-              className="text-brand-600"
-              onClick={() => setOpen(false)}
-            >
-              Live Demo Menu
-            </Link>
-            <Link href="/help" onClick={() => setOpen(false)}>
-              Help Guide
-            </Link>
-            <hr className="border-stone-200" />
             {user ? (
               <Link
                 href={user.role === "admin" ? "/admin" : "/dashboard"}
+                onClick={() => setOpen(false)}
                 className="rounded-xl bg-stone-900 px-4 py-2.5 text-center font-semibold text-white"
               >
-                Open Dashboard
+                {user.role === "admin" ? "Admin Console" : "Owner Dashboard"}
               </Link>
             ) : (
               <div className="flex flex-col gap-2">
