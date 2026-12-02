@@ -4,7 +4,7 @@
   "private": true,
   "description": "Multi-tenant SaaS QR Digital Menu Platform built to PRD v1.0",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

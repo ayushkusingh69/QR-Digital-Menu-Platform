@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { QrCode, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar({
@@ -13,19 +13,11 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-            <QrCode className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="text-lg font-bold tracking-tight text-stone-900">
-              MenuPulse
-            </span>
-            <span className="ml-1.5 rounded-md bg-brand-100 px-1.5 py-0.5 text-[11px] font-semibold text-brand-700">
-              QR
-            </span>
-          </div>
+      <div className="flex w-full items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center">
+          <span className="text-lg font-bold tracking-tight text-stone-900">
+            MenuPulse
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-stone-600 md:flex">
@@ -67,12 +59,6 @@ export function Navbar({
               </Link>
               <Link
                 href="/auth/login"
-                className="rounded-xl border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/auth/register"
                 className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
               >
                 Create Free Menu
@@ -125,18 +111,14 @@ export function Navbar({
               <div className="flex flex-col gap-2">
                 <Link
                   href="/auth/login"
-                  className="rounded-xl border border-stone-200 px-4 py-2.5 text-center font-semibold"
-                >
-                  Owner Sign In
-                </Link>
-                <Link
-                  href="/auth/register"
+                  onClick={() => setOpen(false)}
                   className="rounded-xl bg-brand-600 px-4 py-2.5 text-center font-semibold text-white"
                 >
                   Create Free Menu
                 </Link>
                 <Link
                   href="/admin/login"
+                  onClick={() => setOpen(false)}
                   className="py-1 text-center text-xs text-stone-500"
                 >
                   Admin Portal Login

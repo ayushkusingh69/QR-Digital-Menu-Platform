@@ -27,7 +27,7 @@ export default async function HomePage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-stone-200 bg-gradient-to-b from-orange-50/70 via-white to-stone-50">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+        <div className="grid w-full items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-700">
               <Zap className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3-Step Workflow */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section className="w-full px-4 py-16 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold sm:text-3xl">
             How MenuPulse Works
@@ -185,7 +185,7 @@ export default async function HomePage() {
 
       {/* Features Grid */}
       <section id="features" className="border-y border-stone-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-extrabold sm:text-3xl">
             Everything Built to PRD Standards
           </h2>
@@ -238,7 +238,7 @@ export default async function HomePage() {
       </section>
 
       {/* Templates Showcase */}
-      <section id="templates" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section id="templates" className="w-full px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
@@ -287,7 +287,7 @@ export default async function HomePage() {
 
       {/* Pricing Section */}
       <section id="pricing" className="border-t border-stone-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-2xl font-extrabold sm:text-3xl">
               Simple, Transparent Plans
@@ -378,7 +378,7 @@ export default async function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-stone-200 bg-stone-900 py-10 text-stone-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6">
+        <div className="flex w-full flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-stone-200">
             <ShieldCheck className="h-4 w-4 text-brand-500" />
             <span className="font-semibold">MenuPulse QR Digital Menu Platform</span>
